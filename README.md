@@ -1,21 +1,34 @@
-# SelaFrame
+<p align="center"><img src=".github/images/icon.svg" width="112" height="112" alt=""></p>
 
-[Baca dalam Bahasa Indonesia](README.id.md)
+<h1 align="center">SelaFrame</h1>
 
-SelaFrame adds generated frames between the frames of an Android game, so motion looks smoother. It records one game and draws the result over it. The game itself is not changed and does not run faster.
+<p align="center"><b>Smoother motion in Android games, by adding frames in between.</b></p>
 
-<img src=".github/images/x2-en.svg" width="880" alt="The game draws 60 frames a second. With x2 a green, generated frame is shown between every two of them, up to 120 a second.">
+<p align="center">
+<a href="https://github.com/alfarisielhakim-beep/SelaFrame/releases"><b>Download the APK</b></a> &nbsp;|&nbsp;
+<a href="#install">Install</a> &nbsp;|&nbsp;
+<a href="https://github.com/alfarisielhakim-beep/SelaFrame/issues">Report a problem</a> &nbsp;|&nbsp;
+<a href="README.id.md">Bahasa Indonesia</a>
+</p>
 
-**[Download the APK](https://github.com/alfarisielhakim-beep/selaframe/releases)** for Android 14 or newer. This is Beta 1. It has been tested on one phone, a Samsung Galaxy A35, so reports from other phones are what it needs most.
+<img src=".github/images/hero-en.gif" width="100%" alt="Two lanes with the same moving bars. The upper lane moves in 25 steps a second, the lower one in 50 and looks smoother.">
+
+<sub>A drawing, not a game recording. A GIF cannot go past 50 frames a second. On a 120 Hz phone x2 goes from 60 up to 120.</sub>
+
+SelaFrame records one game and draws the result over it, with the added frames. The game itself is not changed and does not run faster. It is open source and has no internet permission.
+
+This is Beta 1, for Android 14 or newer. It has been tested on one phone, a Samsung Galaxy A35, so reports from other phones are what it needs most.
 
 > [!WARNING]
 > **Your game account may be at risk.** Online games can treat overlays or accessibility services as suspicious. SelaFrame does not change game files, does not inject code and does not hide from anti-cheat, but nobody can promise that your account is safe. Touch delay also goes up, so it does not suit competitive games.
 
-<p>
-<img src=".github/images/intro-en.png" width="32%" alt="First screen of the introduction: game motion looks smoother">
-<img src=".github/images/main-en.png" width="32%" alt="Main screen with the modes x2, Lock 60 and Lock 40, five resolutions and the Start button">
-<img src=".github/images/advanced-en.png" width="32%" alt="Advanced screen with Copy report, Test tools and the volume key shortcut">
-</p>
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src=".github/images/main-en.png" width="100%" alt="Main screen with the modes x2, Lock 60 and Lock 40, five resolutions and the Start button"><br><b>Pick and start</b><br><sub>Three modes and five resolutions on one screen</sub></td>
+<td width="33%" align="center" valign="top"><img src=".github/images/intro-en.png" width="100%" alt="First screen of the introduction, with the button See the risk"><br><b>The risk comes first</b><br><sub>The introduction explains it before anything is turned on</sub></td>
+<td width="33%" align="center" valign="top"><img src=".github/images/advanced-en.png" width="100%" alt="Advanced screen with Copy report, Test tools and the volume key shortcut"><br><b>Stop from inside the game</b><br><sub>With a volume key shortcut, set up in Advanced</sub></td>
+</tr>
+</table>
 
 ## Will it work on my phone?
 
@@ -27,7 +40,7 @@ SelaFrame checks this when you open it. It needs:
 
 ## Install
 
-1. Download the APK from the [releases page](https://github.com/alfarisielhakim-beep/selaframe/releases) and open it.
+1. Download the APK from the [releases page](https://github.com/alfarisielhakim-beep/SelaFrame/releases) and open it.
 2. Open SelaFrame and follow the introduction. It takes you to the accessibility settings, where you turn on **SelaFrame**. The service is only used to draw over the game.
 3. If Android says the setting is restricted, open the app info of SelaFrame, tap the three-dot menu, choose **Allow restricted settings**, and turn the service on again.
 
@@ -47,6 +60,12 @@ SelaFrame checks this when you open it. It needs:
 Start with resolution **432p**. A lower one is lighter and blurrier. 1080p is only for fast phones.
 
 With **Show fps on screen** you see two numbers, such as `60/118`: the frames of the game and the frames on the screen. The dot next to them is green while frames are added, gray during a rest and red when frame generation is off. If more than half of the added frames come too late for 10 seconds, SelaFrame rests and tries again later.
+
+## How it works
+
+<img src=".github/images/x2-en.svg" width="100%" alt="The game draws 60 frames a second. With x2 a green, generated frame is shown between every two of them, up to 120 a second.">
+
+SelaFrame compares each new frame with the one before it, works out where every part of the picture moved, and draws the picture that belongs in between. For that it has to hold a frame back until the next one arrives, and that is why touch delay goes up. All of it runs on the GPU of the phone, next to the game.
 
 ## What was measured
 
@@ -85,7 +104,7 @@ SelaFrame has no internet permission, so it cannot send anything. There are no a
 
 ## Report a problem
 
-Open **Advanced**, tap **Copy report**, and read it before you paste it into a [new issue](https://github.com/alfarisielhakim-beep/selaframe/issues). Add your phone model, the game and what happened. Leave out anything about your game account.
+Open **Advanced**, tap **Copy report**, and read it before you paste it into a [new issue](https://github.com/alfarisielhakim-beep/SelaFrame/issues). Add your phone model, the game and what happened. Leave out anything about your game account.
 
 ## Build it yourself
 

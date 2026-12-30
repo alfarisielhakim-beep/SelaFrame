@@ -1,21 +1,34 @@
-# SelaFrame
+<p align="center"><img src=".github/images/icon.svg" width="112" height="112" alt=""></p>
 
-[Read in English](README.md)
+<h1 align="center">SelaFrame</h1>
 
-SelaFrame menambahkan frame buatan di antara frame game Android, supaya gerakannya terlihat lebih mulus. Aplikasi ini merekam satu game lalu menampilkan hasilnya di atas game itu. Game-nya sendiri tidak diubah dan tidak jadi lebih kencang.
+<p align="center"><b>Gerakan game Android jadi lebih mulus, dengan frame tambahan di antaranya.</b></p>
 
-<img src=".github/images/x2-id.svg" width="880" alt="Game menggambar 60 frame per detik. Dengan x2, frame buatan berwarna hijau tampil di antara tiap dua frame, sampai 120 per detik.">
+<p align="center">
+<a href="https://github.com/alfarisielhakim-beep/SelaFrame/releases"><b>Unduh APK</b></a> &nbsp;|&nbsp;
+<a href="#pasang">Cara pasang</a> &nbsp;|&nbsp;
+<a href="https://github.com/alfarisielhakim-beep/SelaFrame/issues">Lapor masalah</a> &nbsp;|&nbsp;
+<a href="README.md">English</a>
+</p>
 
-**[Unduh APK](https://github.com/alfarisielhakim-beep/selaframe/releases)** untuk Android 14 atau lebih baru. Ini Beta 1. Baru dites di satu HP, Samsung Galaxy A35, jadi laporan dari HP lain paling dibutuhkan.
+<img src=".github/images/hero-id.gif" width="100%" alt="Dua jalur dengan batang yang bergerak sama. Jalur atas bergerak 25 langkah per detik, jalur bawah 50 dan terlihat lebih mulus.">
+
+<sub>Ini gambar buatan, bukan rekaman game. GIF tidak bisa lebih dari 50 frame per detik. Di HP 120 Hz, x2 naik dari 60 sampai 120.</sub>
+
+SelaFrame merekam satu game lalu menampilkan hasilnya di atas game itu, lengkap dengan frame tambahannya. Game-nya sendiri tidak diubah dan tidak jadi lebih kencang. Aplikasi ini sumber terbuka dan tidak punya izin internet.
+
+Ini Beta 1, untuk Android 14 atau lebih baru. Baru dites di satu HP, Samsung Galaxy A35, jadi laporan dari HP lain paling dibutuhkan.
 
 > [!WARNING]
 > **Akun game kamu bisa kena risiko.** Game online bisa menganggap overlay atau layanan aksesibilitas mencurigakan. SelaFrame tidak mengubah file game, tidak menyuntik kode, dan tidak bersembunyi dari anti-cheat, tapi tidak ada yang bisa menjamin akun kamu aman. Delay sentuhan juga naik, jadi kurang cocok untuk game kompetitif.
 
-<p>
-<img src=".github/images/intro-id.png" width="32%" alt="Layar pertama perkenalan: gerakan game jadi lebih mulus">
-<img src=".github/images/main-id.png" width="32%" alt="Layar utama dengan mode x2, Kunci 60 dan Kunci 40, lima resolusi, dan tombol Mulai">
-<img src=".github/images/advanced-id.png" width="32%" alt="Layar Lanjutan dengan Salin laporan, Alat tes, dan pintasan tombol volume">
-</p>
+<table>
+<tr>
+<td width="33%" align="center" valign="top"><img src=".github/images/main-id.png" width="100%" alt="Layar utama dengan mode x2, Kunci 60 dan Kunci 40, lima resolusi, dan tombol Mulai"><br><b>Pilih lalu mulai</b><br><sub>Tiga mode dan lima resolusi di satu layar</sub></td>
+<td width="33%" align="center" valign="top"><img src=".github/images/intro-id.png" width="100%" alt="Layar pertama perkenalan, dengan tombol Lihat risikonya"><br><b>Risikonya dijelaskan dulu</b><br><sub>Lewat perkenalan, sebelum ada yang dinyalakan</sub></td>
+<td width="33%" align="center" valign="top"><img src=".github/images/advanced-id.png" width="100%" alt="Layar Lanjutan dengan Salin laporan, Alat tes, dan pintasan tombol volume"><br><b>Berhenti dari dalam game</b><br><sub>Pakai pintasan tombol volume, diatur di Lanjutan</sub></td>
+</tr>
+</table>
 
 ## Bisa jalan di HP saya?
 
@@ -27,7 +40,7 @@ SelaFrame mengeceknya sendiri saat dibuka. Yang dibutuhkan:
 
 ## Pasang
 
-1. Unduh APK dari [halaman rilis](https://github.com/alfarisielhakim-beep/selaframe/releases), lalu buka.
+1. Unduh APK dari [halaman rilis](https://github.com/alfarisielhakim-beep/SelaFrame/releases), lalu buka.
 2. Buka SelaFrame dan ikuti perkenalannya. Kamu akan dibawa ke pengaturan aksesibilitas untuk menyalakan **SelaFrame**. Layanan ini cuma dipakai untuk menggambar di atas game.
 3. Kalau Android bilang setelannya dibatasi, buka info aplikasi SelaFrame, ketuk menu titik tiga, pilih **Izinkan setelan terbatas**, lalu nyalakan lagi layanannya.
 
@@ -47,6 +60,12 @@ SelaFrame mengeceknya sendiri saat dibuka. Yang dibutuhkan:
 Mulai dari resolusi **432p**. Makin kecil, makin ringan dan buram. 1080p cuma untuk HP kencang.
 
 Dengan **Tampilkan fps di layar**, muncul dua angka seperti `60/118`: frame dari game dan frame yang tampil di layar. Titik di sebelahnya hijau saat frame ditambahkan, abu-abu saat istirahat, dan merah saat frame gen mati. Kalau lebih dari separuh frame tambahan telat selama 10 detik, SelaFrame istirahat dulu lalu mencoba lagi.
+
+## Cara kerjanya
+
+<img src=".github/images/x2-id.svg" width="100%" alt="Game menggambar 60 frame per detik. Dengan x2, frame buatan berwarna hijau tampil di antara tiap dua frame, sampai 120 per detik.">
+
+SelaFrame membandingkan tiap frame baru dengan frame sebelumnya, mencari ke mana tiap bagian gambar bergerak, lalu menggambar posisi di antaranya. Untuk itu satu frame harus ditahan dulu sampai frame berikutnya datang, dan itulah sebabnya delay sentuhan naik. Semuanya dikerjakan GPU HP, berbarengan dengan game.
 
 ## Yang sudah diukur
 
@@ -85,7 +104,7 @@ SelaFrame tidak punya izin internet, jadi tidak bisa mengirim apa pun. Tidak ada
 
 ## Lapor masalah
 
-Buka **Lanjutan**, ketuk **Salin laporan**, dan baca dulu isinya sebelum ditempel ke [issue baru](https://github.com/alfarisielhakim-beep/selaframe/issues). Tambahkan model HP, nama game, dan apa yang terjadi. Jangan sertakan apa pun tentang akun game kamu.
+Buka **Lanjutan**, ketuk **Salin laporan**, dan baca dulu isinya sebelum ditempel ke [issue baru](https://github.com/alfarisielhakim-beep/SelaFrame/issues). Tambahkan model HP, nama game, dan apa yang terjadi. Jangan sertakan apa pun tentang akun game kamu.
 
 ## Build sendiri
 
