@@ -62,7 +62,7 @@ Semua angka di bawah berasal dari satu Samsung Galaxy A35 (Mali-G68, Android 17,
 <details>
 <summary>Angka lainnya</summary>
 
-**Silver Palace, Kunci 60, 540p, 4 menit.** 88% slot 60 fps terisi di seluruh sesi, termasuk layar loading. Di 10 detik terberat game turun ke 15 fps dan sekitar 63% terisi. Median rekaman sampai layar: 106 ms.
+**Silver Palace, Kunci 60, 540p, 4 menit.** 88% slot 60 fps terisi di seluruh sesi, termasuk layar loading. Di 10 detik terberat game turun ke 15 fps dan sekitar 63% terisi. Median rekaman sampai layar: 106 ms. Di sesi kedua selama 67 detik, seluruhnya di adegan dengan game 22 sampai 30 fps, 92% terisi dan mediannya naik ke 146 ms.
 
 **Silver Palace, x2 nyala dan mati bergantian tiap 10 detik, 360p, 4 menit 38 detik, HP hangat.** Median jarak antar frame yang tampil: 16,7 ms saat nyala, 33,3 ms saat mati. 2552 frame buatan dikirim ke layar, 576 lainnya telat (18%).
 

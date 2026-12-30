@@ -62,7 +62,7 @@ Everything below comes from one Samsung Galaxy A35 (Mali-G68, Android 17, 60/120
 <details>
 <summary>More numbers</summary>
 
-**Silver Palace, Lock 60, 540p, 4 min.** 88% of the 60 fps slots were filled over the whole session, loading screens included. In the heaviest 10 seconds the game fell to 15 fps and about 63% were filled. Median capture to screen: 106 ms.
+**Silver Palace, Lock 60, 540p, 4 min.** 88% of the 60 fps slots were filled over the whole session, loading screens included. In the heaviest 10 seconds the game fell to 15 fps and about 63% were filled. Median capture to screen: 106 ms. In a second session of 67 s, all in a scene where the game ran at 22 to 30 fps, 92% were filled and the median rose to 146 ms.
 
 **Silver Palace, x2 switched on and off every 10 s, 360p, 4 min 38 s, warm phone.** Median time between shown frames: 16.7 ms on, 33.3 ms off. 2552 generated frames were sent to the screen, 576 more came too late (18%).
 
