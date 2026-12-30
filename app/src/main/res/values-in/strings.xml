@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="overlay_service_description">Cuma menampilkan lapisan di atas game. Layanan ini tidak membaca isi layar dan tidak memproses apa pun yang kamu ketik atau sentuh.</string>
+
+    <string name="beta">Beta</string>
+    <string name="status_ready">Siap</string>
+    <string name="status_checking">Sedang mengecek HP ini</string>
+    <string name="status_service_off">Layanan aksesibilitas mati.</string>
+    <string name="status_starting">Sedang mulai</string>
+    <string name="status_running">Sedang jalan</string>
+    <string name="status_unsupported">HP ini tidak didukung. %1$s</string>
+    <string name="blocked_checking">Belum bisa mulai, HP ini masih dicek.</string>
+    <string name="blocked_service">Nyalakan layanan aksesibilitas dulu untuk mulai.</string>
+    <string name="blocked_unsupported">Tidak bisa mulai karena HP ini tidak didukung.</string>
+    <string name="locked_while_running">Hentikan sesi dulu untuk ganti mode, resolusi, atau tampilan fps.</string>
+    <string name="mode">Mode</string>
+    <string name="mode_lock_60">Kunci 60</string>
+    <string name="mode_lock_40">Kunci 40</string>
+    <string name="mode_x2_hint">Menggandakan fps game, misalnya 60 jadi 120 di layar 120 Hz. Tambahan delay paling kecil.</string>
+    <string name="mode_lock_hint">Menahan %1$d fps walau game-nya turun. Delay sentuhan agak naik.</string>
+    <string name="resolution">Resolusi</string>
+    <string name="resolution_hint">Makin kecil, makin ringan dan buram.</string>
+    <string name="resolution_same">Layar kamu %1$dp, jadi hasilnya sama dengan %1$dp.</string>
+    <string name="resolution_heavy">Berat. Cuma untuk HP kencang.</string>
+    <string name="show_fps">Tampilkan fps di layar</string>
+    <string name="advanced">Lanjutan</string>
+    <string name="pick_one_app">Buka game-nya dulu. Lalu di dialog Android, pilih \"Satu aplikasi\", lalu pilih game-nya. Kalau panel notifikasi tidak bisa dibuka di game, ada pintasan tombol volume di Lanjutan untuk berhenti.</string>
+    <string name="start">Mulai</string>
+    <string name="stop">Berhenti</string>
+    <plurals name="last_frames">
+        <item quantity="other">Sesi terakhir: %1$,d frame ditambahkan.</item>
+    </plurals>
+    <plurals name="last_rests">
+        <item quantity="other">Sempat istirahat %1$d kali karena HP terlalu berat.</item>
+    </plurals>
+    <string name="lock_held">Kunci %1$s bertahan %2$d%% dari waktu main.</string>
+
+    <string name="error_too_late">Frame gen dimatikan: HP ini tidak sempat membuat frame tepat waktu. Coba resolusi yang lebih kecil.</string>
+    <string name="error_no_display_timing">HP ini tidak melaporkan kapan frame sampai di layar, jadi SelaFrame tidak bisa jalan. Kamu bisa salin laporan di Lanjutan.</string>
+    <string name="error_whole_screen">Yang dibagikan seluruh layar. Mulai lagi dan pilih \"Satu aplikasi\".</string>
+    <string name="error_engine_failed">Mesin frame gagal: %1$s\nCoba mulai lagi. Kalau terulang, salin laporan di Lanjutan.</string>
+    <string name="error_no_vulkan">HP ini tidak punya Vulkan yang bisa dipakai, jadi SelaFrame tidak bisa jalan.</string>
+    <string name="error_missing_extension">Driver grafis tidak punya fitur yang dibutuhkan: %1$s\nSelaFrame tidak bisa jalan di HP ini. Kamu bisa salin laporan di Lanjutan.</string>
+    <string name="error_service_off">Sesi berhenti karena layanan aksesibilitas mati. Nyalakan, lalu mulai lagi.</string>
+    <string name="error_consent">Android tidak menerima izin layar. Mulai lagi.</string>
+    <string name="error_capture">Rekaman gagal dimulai: %1$s\nCoba mulai lagi. Kalau terulang, salin laporan di Lanjutan.</string>
+    <string name="error_overlay">Overlay gagal ditampilkan: %1$s\nMatikan lalu nyalakan lagi layanan aksesibilitas, kemudian mulai lagi.</string>
+    <string name="error_stalled">Gambarnya berhenti masuk, jadi sesi dihentikan. Android cuma mengizinkan satu rekaman layar: tutup scrcpy, perekam layar, atau berbagi layar, lalu mulai lagi.</string>
+    <string name="error_technical">Error teknis: %1$s\nCoba mulai lagi. Kalau terulang, salin laporan di Lanjutan.</string>
+
+    <string name="intro_what_title">Gerakan game jadi lebih mulus</string>
+    <string name="intro_what">SelaFrame merekam satu game dan menampilkan frame baru di antara tiap dua frame asli, di atas game itu. Gerakannya terlihat lebih mulus, tapi game-nya sendiri tidak jadi lebih kencang.</string>
+    <string name="intro_picture">Frame asli, frame sisipan, frame asli</string>
+    <string name="see_risk">Lihat risikonya</string>
+    <string name="intro_risk_title">Risiko untuk akun game kamu</string>
+    <string name="intro_risk_overlay">Game online bisa menganggap overlay atau layanan aksesibilitas mencurigakan. Tidak ada yang bisa menjamin akun kamu aman.</string>
+    <string name="intro_risk_anticheat">SelaFrame tidak bersembunyi dari anti-cheat.</string>
+    <string name="intro_risk_delay">Delay sentuhan juga naik.</string>
+    <string name="understand">Saya mengerti</string>
+    <string name="intro_service_title">Nyalakan layanan aksesibilitas</string>
+    <string name="intro_service_why">SelaFrame cuma memakainya untuk menggambar di atas game. Tidak ada yang dibaca.</string>
+    <string name="service_on">Layanan sudah nyala.</string>
+    <string name="service_off">Layanan masih mati.</string>
+    <string name="restricted_title">Kalau diblokir Android</string>
+    <string name="restricted_1">1. Ketuk \"Buka pengaturan aksesibilitas\" dan coba nyalakan SelaFrame. Biasanya ada di daftar aplikasi terinstal atau yang didownload.</string>
+    <string name="restricted_2">2. Kalau Android bilang setelannya dibatasi, balik ke sini dan ketuk \"Buka info aplikasi\".</string>
+    <string name="restricted_3">3. Buka menu titik tiga di atas, lalu ketuk \"Izinkan setelan terbatas\".</string>
+    <string name="restricted_4">4. Nyalakan SelaFrame di pengaturan aksesibilitas.</string>
+    <string name="open_accessibility">Buka pengaturan aksesibilitas</string>
+    <string name="open_app_info">Buka info aplikasi</string>
+    <string name="finish_intro">Selesaikan perkenalan</string>
+
+    <string name="copy_report">Salin laporan</string>
+    <string name="test_tools">Alat tes</string>
+    <string name="intro_again">Lihat perkenalan lagi</string>
+    <string name="shortcut_title">Mulai dan berhenti di dalam game</string>
+    <string name="shortcut_note">Buka SelaFrame di pengaturan aksesibilitas, nyalakan pintasannya, lalu pilih tombol volume. Setelah itu tahan volume naik dan turun bersamaan sekitar 3 detik. Android bisa juga menambahkan sendiri tombol aksesibilitas atau usapan dua jari dari bawah. Itu bisa kamu matikan di tempat yang sama.</string>
+    <string name="about">Tentang</string>
+    <string name="version">Versi %1$s</string>
+    <string name="license">Gratis dan sumber terbuka, GPL-3.0</string>
+    <string name="privacy">Tanpa izin internet. Tidak ada yang disimpan atau dikirim.</string>
+
+    <string name="test_note">Mode yang dipilih di sini cuma berlaku untuk sesi yang dimulai dari layar ini.</string>
+    <string name="mode_mirror">Cermin</string>
+    <string name="mode_framegen">Frame gen</string>
+    <string name="mode_auto">Bandingkan otomatis (nyala/mati tiap 10 detik)</string>
+    <string name="load_label">Beban GPU buatan per frame</string>
+    <string name="load_option">%1$d ms</string>
+    <string name="overlay_test">Tes overlay (5 detik)</string>
+    <string name="overlay_test_running">Hentikan sesi dulu untuk tes overlay.</string>
+    <string name="measuring">Mengukur GPU&#8230;</string>
+    <string name="framegen_result">Frame tengah: %1$d tampil, %2$d dilewati (telat %3$d, ganti adegan %4$d, duplikat %5$d, rate %6$d). Engine %7$s ms, delay %8$s ms.</string>
+    <string name="raw_numbers">Angka mentah: %1$s</string>
+
+    <string name="report_title">Laporan</string>
+    <string name="report_note">Ini semua yang akan disalin. Tempel di issue GitHub.</string>
+    <string name="open_github">Buka GitHub</string>
+    <string name="no_browser">Tidak ada browser untuk membuka GitHub</string>
+
+    <string name="channel_name">Sesi</string>
+    <string name="notification_title">SelaFrame sedang jalan</string>
+    <string name="notification_text">Tidak ada yang disimpan atau dikirim.</string>
+</resources>

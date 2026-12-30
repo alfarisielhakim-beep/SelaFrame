@@ -1,0 +1,150 @@
+#version 450
+
+// Builds a frame between the two, at t. The vectors are those of the middle frame, which is close
+// enough for the other times. Reads per pixel: 2 unchanged, 8 in smooth motion, 13 at a boundary.
+// The four cells are separate variables: an array indexed at run time goes to memory on a Mali.
+
+layout(local_size_x = 8, local_size_y = 8) in;
+precision mediump float;  // colours and vectors are 16 bit on a phone; positions are not
+
+layout(binding = 0) uniform mediump sampler2D previousFrame;  // linear, clamped to the edge
+layout(binding = 1) uniform mediump sampler2D currentFrame;
+layout(binding = 2) uniform mediump sampler2D cells;  // linear
+layout(binding = 3) uniform mediump sampler2D tiles;  // 1 where the cells around a tile agree
+layout(binding = 6, rgba8) uniform writeonly image2D middle;
+layout(push_constant) uniform Push {
+    float t;  // 0: the previous frame, 1: the current one
+};
+
+const float kSame = 1.5 / 255.0;
+
+highp vec2 size;
+highp vec2 position;
+
+bool same(vec3 a, vec3 b) {
+    return all(lessThanEqual(abs(a - b), vec3(kSame)));
+}
+
+bool inside(highp vec2 p) {
+    return all(greaterThanEqual(p, vec2(0.0))) && all(lessThanEqual(p, size));
+}
+
+// How badly a cell's vector fits this pixel. A cell that uses one frame only, or leaves the
+// picture, gets a middling score, so it is picked unless the other vector matches well.
+float score(vec4 motion, vec3 a, vec3 b) {
+    if (motion.z < 0.02 || motion.z > 0.98) return 0.04;
+    if (!inside(position - t * motion.xy) || !inside(position + (1.0 - t) * motion.xy)) return 0.08;
+    return dot(abs(a - b), vec3(1.0 / 3.0));
+}
+
+void main() {
+    const ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    const ivec2 extent = imageSize(middle);
+    if (any(greaterThanEqual(p, extent))) return;
+
+    const vec3 before = texelFetch(previousFrame, p, 0).rgb;
+    const vec3 now = texelFetch(currentFrame, p, 0).rgb;
+    if (same(before, now)) {  // still UI and scenery stay exactly as they are
+        imageStore(middle, p, vec4(now, 1.0));
+        return;
+    }
+    size = vec2(extent);
+    position = vec2(p) + 0.5;
+
+    const ivec2 grid = textureSize(cells, 0);
+    const highp vec2 g = position / 8.0 - 0.5;
+    const ivec2 low = ivec2(floor(g));
+    vec4 motion;
+    vec3 a;
+    vec3 b;
+    if (texelFetch(tiles, low + 1, 0).r > 0.5) {
+        motion = textureLod(cells, position / (8.0 * vec2(grid)), 0.0);
+        a = textureLod(previousFrame, (position - t * motion.xy) / size, 0.0).rgb;
+        b = textureLod(currentFrame, (position + (1.0 - t) * motion.xy) / size, 0.0).rgb;
+    } else {
+        const highp vec2 f = g - vec2(low);
+        const ivec2 i0 = clamp(low, ivec2(0), grid - 1);
+        const ivec2 i1 = clamp(low + 1, ivec2(0), grid - 1);
+        const vec4 c00 = texelFetch(cells, i0, 0);
+        const vec4 c10 = texelFetch(cells, ivec2(i1.x, i0.y), 0);
+        const vec4 c01 = texelFetch(cells, ivec2(i0.x, i1.y), 0);
+        const vec4 c11 = texelFetch(cells, i1, 0);
+        const vec4 closest = f.x > 0.5 ? (f.y > 0.5 ? c11 : c10) : (f.y > 0.5 ? c01 : c00);
+        vec4 other = closest;
+        float spread = 0.0;
+        float d = length(c00.xy - closest.xy);
+        if (d > spread) { spread = d; other = c00; }
+        d = length(c10.xy - closest.xy);
+        if (d > spread) { spread = d; other = c10; }
+        d = length(c01.xy - closest.xy);
+        if (d > spread) { spread = d; other = c01; }
+        d = length(c11.xy - closest.xy);
+        if (d > spread) { spread = d; other = c11; }
+
+        // Across a motion edge a blend of vectors points nowhere: pick one for this pixel.
+        motion = spread < 3.5 ? mix(mix(c00, c10, f.x), mix(c01, c11, f.x), f.y) : closest;
+        a = textureLod(previousFrame, (position - t * motion.xy) / size, 0.0).rgb;
+        b = textureLod(currentFrame, (position + (1.0 - t) * motion.xy) / size, 0.0).rgb;
+        if (spread >= 3.5) {
+            const vec3 a2 = textureLod(previousFrame, (position - t * other.xy) / size, 0.0).rgb;
+            const vec3 b2 = textureLod(currentFrame, (position + (1.0 - t) * other.xy) / size, 0.0).rgb;
+            if (score(other, a2, b2) + 0.01 < score(motion, a, b)) {
+                motion = other;
+                a = a2;
+                b = b2;
+            }
+        }
+    }
+    const vec2 v = motion.xy;
+    const highp vec2 from = position - t * v;
+    const highp vec2 to = position + (1.0 - t) * v;
+    // The nearer frame counts more; both factors are 1 in the middle.
+    float usePrevious = inside(from) ? (1.0 - motion.z) * (2.0 - 2.0 * t) : 0.0;
+    float useCurrent = inside(to) ? motion.z * (2.0 * t) : 0.0;
+    // Samples that differ a lot lie on two sides of something that stands still (the edge of a
+    // translucent panel): prefer the one nearer to what this pixel shows.
+    const vec3 unmoved = mix(before, now, t);
+    const float change = dot(abs(before - now), vec3(1.0 / 3.0));
+    if (dot(abs(a - b), vec3(1.0 / 3.0)) > 0.05) {
+        const float fromA = dot(abs(a - unmoved), vec3(1.0 / 3.0));
+        const float fromB = dot(abs(b - unmoved), vec3(1.0 / 3.0));
+        if (change < 0.15 && 3.0 * min(fromA, fromB) < max(fromA, fromB) && inside(from) && inside(to)) {
+            usePrevious = 1.0 - t;
+            useCurrent = t;
+        }
+        usePrevious /= 0.002 + fromA * fromA;
+        useCurrent /= 0.002 + fromB * fromB;
+    }
+    // Content entering or leaving: only one frame has it.
+    if (!inside(from) && inside(to)) useCurrent = 1.0;
+    if (!inside(to) && inside(from)) usePrevious = 1.0;
+    if (dot(v, v) > 4.0) {
+        // A sample that is the same in both frames belongs to a still overlay, not to what moves:
+        // take the other frame alone, even if this cell meant to use only the overlaid one.
+        const bool stillA = same(a, textureLod(currentFrame, from / size, 0.0).rgb);
+        const bool stillB = same(b, textureLod(previousFrame, to / size, 0.0).rgb);
+        if (stillA && !stillB && inside(to)) {
+            usePrevious = 0.0;
+            useCurrent = 1.0;
+        } else if (stillB && !stillA && inside(from)) {
+            usePrevious = 1.0;
+            useCurrent = 0.0;
+        } else if (stillA && stillB) {  // overlay on both sides: neither shows what belongs here
+            imageStore(middle, p, vec4(unmoved, 1.0));
+            return;
+        }
+    }
+    // Only one clean sample and it looks like something else: better the unmoved mix.
+    if (dot(v, v) > 4.0 && inside(from) && inside(to) && min(usePrevious, useCurrent) == 0.0 &&
+        change < 0.1 &&
+        dot(abs((usePrevious > useCurrent ? a : b) - unmoved), vec3(1.0 / 3.0)) > 0.1) {
+        imageStore(middle, p, vec4(unmoved, 1.0));
+        return;
+    }
+    const float total = usePrevious + useCurrent;
+    // Not "t < 0.5 ? before : now": on the test PC's driver that changed pixels at t = 0.5.
+    const vec3 nearest = mix(before, now, step(0.5, t));
+    const vec3 warped = total > 1e-4 ? (a * usePrevious + b * useCurrent) / total : nearest;
+    // Without trust, show the nearest real frame.
+    imageStore(middle, p, vec4(mix(nearest, warped, motion.w), 1.0));
+}

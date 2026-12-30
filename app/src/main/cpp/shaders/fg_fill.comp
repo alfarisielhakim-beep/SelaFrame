@@ -1,0 +1,119 @@
+#version 450
+
+// Cells no vector explains are usually background that an object covers or uncovers: they get the
+// vector most cells around have. If the object lies ahead of the cell it has just left, so only the
+// current frame shows what is here; if it lies behind, only the previous.
+
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(binding = 0) uniform sampler2D found;  // v (full res), current share, mismatch
+layout(binding = 6, rgba16f) uniform writeonly image2D cells;  // v, current share, trust
+
+const float kExplained = 0.03;
+const float kUnexplained = 0.04;
+
+// The motion most cells on 8 rays agree on. Up to 8 groups are kept, each named by its first
+// member: lists of all 32 vectors would not fit in registers and cost far more in memory.
+struct Groups {
+    vec2 motion[8];
+    int votes[8];
+    int count;
+};
+
+void vote(inout Groups g, vec2 m) {
+    bool joined = false;
+    for (int j = 0; j < 8; ++j) {
+        if (j < g.count && distance(g.motion[j], m) < 2.0) {
+            ++g.votes[j];
+            joined = true;
+        }
+    }
+    for (int j = 0; j < 8; ++j) {
+        if (!joined && j == g.count) {
+            g.motion[j] = m;
+            g.votes[j] = 1;
+            ++g.count;
+            joined = true;
+        }
+    }
+}
+
+int strongest(Groups g, inout vec2 motion) {
+    int support = 0;
+    for (int j = 0; j < 8; ++j) {
+        if (j < g.count && g.votes[j] > support) {
+            support = g.votes[j];
+            motion = g.motion[j];
+        }
+    }
+    return support;
+}
+
+const ivec2 kRays[8] = ivec2[](ivec2(1, 0), ivec2(-1, 0), ivec2(0, 1), ivec2(0, -1),
+                               ivec2(1, 1), ivec2(-1, 1), ivec2(1, -1), ivec2(-1, -1));
+
+void main() {
+    const ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    const ivec2 size = imageSize(cells);
+    if (any(greaterThanEqual(p, size))) return;
+    const vec4 own = texelFetch(found, p, 0);
+    vec2 v = own.xy;
+    float share = own.z;
+    float trust = 1.0 - smoothstep(0.06, 0.14, own.w);
+
+    // A cell standing still on the screen among moving ones is mostly an overlay (text on a
+    // translucent panel). Its changing pixels show what moves around it, so take that motion.
+    if (dot(v, v) < 0.25) {
+        Groups g;
+        g.count = 0;
+        int standing = 0;
+        for (int i = 0; i < 32; ++i) {
+            const ivec2 at = p + kRays[i & 7] * (4 << (i >> 3));
+            if (any(lessThan(at, ivec2(0))) || any(greaterThanEqual(at, size))) continue;
+            const vec4 c = texelFetch(found, at, 0);
+            if (c.w >= kExplained) continue;
+            if (dot(c.xy, c.xy) < 4.0) ++standing;
+            else vote(g, c.xy);
+        }
+        if (strongest(g, v) > max(standing, 5)) {
+            imageStore(cells, p, vec4(v, 0.5, 1.0));
+            return;
+        }
+        v = own.xy;
+    }
+
+    if (own.w > kUnexplained) {
+        Groups g;
+        g.count = 0;
+        for (int i = 0; i < 32; ++i) {
+            const ivec2 at = p + kRays[i & 7] * (2 << (i >> 3));
+            if (any(lessThan(at, ivec2(0))) || any(greaterThanEqual(at, size))) continue;
+            const vec4 c = texelFetch(found, at, 0);
+            if (c.w < kExplained) vote(g, c.xy);
+        }
+        vec2 background = v;
+        if (strongest(g, background) > 2) {
+            float ahead = 0.0;
+            for (int i = 0; i < 32; ++i) {
+                const ivec2 o = kRays[i & 7] * (2 << (i >> 3));
+                const ivec2 at = p + o;
+                if (any(lessThan(at, ivec2(0))) || any(greaterThanEqual(at, size))) continue;
+                const vec4 c = texelFetch(found, at, 0);
+                const vec2 against = c.xy - background;
+                // What stands still while the background moves is an overlay, not an object that
+                // covers and uncovers.
+                if (c.w >= kExplained || c.w < 0.0 || dot(against, against) < 9.0) continue;
+                ahead += dot(normalize(vec2(o)), normalize(against)) / length(vec2(o));
+            }
+            if (abs(ahead) > 0.05) {
+                v = background;
+                share = ahead > 0.0 ? 1.0 : 0.0;
+                trust = 1.0;
+            } else if (distance(background, v) > 2.0 && own.w > 0.07) {
+                v = background;
+                share = 0.5;
+            }
+        }
+    }
+    imageStore(cells, p, vec4(v, share, trust));
+}

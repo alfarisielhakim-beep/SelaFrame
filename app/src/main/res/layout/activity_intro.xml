@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout style="@style/Content">
+
+            <TextView
+                android:id="@+id/phone"
+                style="@style/Text"
+                android:accessibilityLiveRegion="polite" />
+
+            <LinearLayout
+                android:id="@+id/step_what"
+                android:accessibilityPaneTitle="@string/intro_what_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <ImageView
+                    android:layout_width="200dp"
+                    android:layout_height="200dp"
+                    android:layout_gravity="center_horizontal"
+                    android:contentDescription="@string/intro_picture"
+                    android:src="@drawable/ic_launcher_foreground" />
+
+                <TextView
+                    style="@style/Text.Title"
+                    android:text="@string/intro_what_title" />
+
+                <TextView
+                    style="@style/Text"
+                    android:text="@string/intro_what" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/step_risk"
+                android:accessibilityPaneTitle="@string/intro_risk_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Text.Title"
+                    android:text="@string/intro_risk_title" />
+
+                <TextView
+                    style="@style/Text"
+                    android:paddingTop="16dp"
+                    android:text="@string/intro_risk_overlay"
+                    android:textColor="@color/warning" />
+
+                <TextView
+                    style="@style/Text"
+                    android:text="@string/intro_risk_anticheat" />
+
+                <TextView
+                    style="@style/Text"
+                    android:text="@string/intro_risk_delay" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/step_service"
+                android:accessibilityPaneTitle="@string/intro_service_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Text.Title"
+                    android:text="@string/intro_service_title" />
+
+                <TextView
+                    style="@style/Text"
+                    android:text="@string/intro_service_why" />
+
+                <TextView
+                    android:id="@+id/service_state"
+                    style="@style/Text"
+                    android:accessibilityLiveRegion="polite" />
+
+                <TextView
+                    style="@style/Text.Heading"
+                    android:text="@string/restricted_title" />
+
+                <TextView
+                    style="@style/Text"
+                    android:text="@string/restricted_1" />
+
+                <TextView
+                    style="@style/Text"
+                    android:text="@string/restricted_2" />
+
+                <TextView
+                    style="@style/Text"
+                    android:text="@string/restricted_3" />
+
+                <TextView
+                    style="@style/Text"
+                    android:text="@string/restricted_4" />
+
+                <Button
+                    android:id="@+id/app_info"
+                    style="@style/Button"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/open_app_info" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        style="@style/Content"
+        android:paddingTop="0dp">
+
+        <Button
+            android:id="@+id/next"
+            style="@style/Button.Main" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name" translatable="false">SelaFrame</string>
+    <string name="overlay_service_description">Only draws a layer over the game. It reads nothing on the screen and does not process what you type or touch.</string>
+
+    <string name="beta">Beta</string>
+    <string name="status_ready">Ready</string>
+    <string name="status_checking">Checking this phone</string>
+    <string name="status_service_off">Accessibility service is off.</string>
+    <string name="status_starting">Starting</string>
+    <string name="status_running">Running</string>
+    <string name="status_unsupported">Phone not supported. %1$s</string>
+    <string name="blocked_checking">Start is off while this phone is being checked.</string>
+    <string name="blocked_service">Turn on the accessibility service to start.</string>
+    <string name="blocked_unsupported">Start is off because this phone is not supported.</string>
+    <string name="locked_while_running">Stop the session to change mode, resolution or the fps display.</string>
+    <string name="mode">Mode</string>
+    <string name="mode_x2" translatable="false">x2</string>
+    <string name="mode_lock_60">Lock 60</string>
+    <string name="mode_lock_40">Lock 40</string>
+    <string name="mode_x2_hint">Doubles the game\'s fps, for example 60 to 120 on a 120 Hz screen. Least added delay.</string>
+    <string name="mode_lock_hint">Holds %1$d fps even when the game dips. Adds some touch delay.</string>
+    <string name="resolution">Resolution</string>
+    <string name="resolution_option" translatable="false">%1$dp</string>
+    <string name="resolution_hint">Lower is lighter and blurrier.</string>
+    <string name="resolution_same">Your screen is %1$dp, so this looks the same as %1$dp.</string>
+    <string name="resolution_heavy">Heavy. For fast phones only.</string>
+    <string name="show_fps">Show fps on screen</string>
+    <string name="advanced">Advanced</string>
+    <string name="pick_one_app">Open the game first. Then, in the Android dialog, choose \"A single app\", then the game. If the game blocks the notification panel, Advanced has a volume key shortcut to stop.</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <plurals name="last_frames">
+        <item quantity="one">Last session: %1$,d frame added.</item>
+        <item quantity="other">Last session: %1$,d frames added.</item>
+    </plurals>
+    <plurals name="last_rests">
+        <item quantity="one">It paused %1$d time because the phone was too busy.</item>
+        <item quantity="other">It paused %1$d times because the phone was too busy.</item>
+    </plurals>
+    <string name="lock_held">Lock %1$s held %2$d%% of the time.</string>
+
+    <string name="error_too_late">Frame generation turned off: this phone could not make frames in time. Try a lower resolution.</string>
+    <string name="error_no_display_timing">This phone does not report when a frame reaches the screen, so SelaFrame cannot run on it. You can copy a report in Advanced.</string>
+    <string name="error_whole_screen">The whole screen was shared. Start again and choose \"A single app\".</string>
+    <string name="error_engine_failed">The frame engine failed: %1$s\nStart again. If it happens again, copy the report in Advanced.</string>
+    <string name="error_no_vulkan">This phone has no usable Vulkan, so SelaFrame cannot run on it.</string>
+    <string name="error_missing_extension">The graphics driver lacks a needed feature: %1$s\nSelaFrame cannot run on this phone. You can copy a report in Advanced.</string>
+    <string name="error_service_off">The session stopped because the accessibility service was off. Turn it on and start again.</string>
+    <string name="error_consent">Android did not accept the screen permission. Start again.</string>
+    <string name="error_capture">Recording could not start: %1$s\nStart again. If it happens again, copy the report in Advanced.</string>
+    <string name="error_overlay">The overlay could not be shown: %1$s\nTurn the accessibility service off and on, then start again.</string>
+    <string name="error_stalled">The picture stopped coming, so the session stopped. Android allows one screen recording at a time: close scrcpy, a screen recorder or screen sharing, then start again.</string>
+    <string name="error_technical">Technical error: %1$s\nStart again. If it happens again, copy the report in Advanced.</string>
+
+    <string name="intro_what_title">Smoother movement in your game</string>
+    <string name="intro_what">SelaFrame records one game and shows a new frame between each two real ones, on top of it. Movement looks smoother, but the game itself does not run faster.</string>
+    <string name="intro_picture">A real frame, an inserted frame, a real frame</string>
+    <string name="see_risk">See the risk</string>
+    <string name="intro_risk_title">Risk to your game account</string>
+    <string name="intro_risk_overlay">Online games may treat overlays or accessibility services as suspicious. Nobody can guarantee that your account is safe.</string>
+    <string name="intro_risk_anticheat">SelaFrame does not hide from anti-cheat.</string>
+    <string name="intro_risk_delay">Touch delay also goes up.</string>
+    <string name="understand">I understand</string>
+    <string name="intro_service_title">Turn on the accessibility service</string>
+    <string name="intro_service_why">SelaFrame needs it only to draw over the game. It reads nothing.</string>
+    <string name="service_on">The service is on.</string>
+    <string name="service_off">The service is off.</string>
+    <string name="restricted_title">If Android blocks it</string>
+    <string name="restricted_1">1. Tap \"Open accessibility settings\" and try to turn on SelaFrame. It may be listed under installed or downloaded apps.</string>
+    <string name="restricted_2">2. If Android says the setting is restricted, come back here and tap \"Open App info\".</string>
+    <string name="restricted_3">3. Open the three-dot menu at the top and tap \"Allow restricted settings\".</string>
+    <string name="restricted_4">4. Turn on SelaFrame in accessibility settings.</string>
+    <string name="open_accessibility">Open accessibility settings</string>
+    <string name="open_app_info">Open App info</string>
+    <string name="finish_intro">Finish introduction</string>
+
+    <string name="copy_report">Copy report</string>
+    <string name="test_tools">Test tools</string>
+    <string name="intro_again">Show the introduction again</string>
+    <string name="shortcut_title">Start and stop inside a game</string>
+    <string name="shortcut_note">Open SelaFrame in accessibility settings, turn on its shortcut and choose the volume keys. Then hold volume up and down together for about 3 seconds. Android may also add an accessibility button or a swipe with two fingers from the bottom by itself; you can turn that off in the same place.</string>
+    <string name="about">About</string>
+    <string name="version">Version %1$s</string>
+    <string name="license">Free and open source, GPL-3.0</string>
+    <string name="privacy">No internet permission. Nothing is saved or sent.</string>
+
+    <string name="test_note">A mode chosen here applies only to sessions started from this screen.</string>
+    <string name="mode_mirror">Mirror</string>
+    <string name="mode_framegen">Frame gen</string>
+    <string name="mode_auto">Compare automatically (on and off every 10 seconds)</string>
+    <string name="load_label">Artificial GPU load per frame</string>
+    <string name="load_option">%1$d ms</string>
+    <string name="overlay_test">Overlay test (5 seconds)</string>
+    <string name="overlay_test_running">Stop the session to run the overlay test.</string>
+    <string name="measuring">Measuring the GPU&#8230;</string>
+    <string name="framegen_result" tools:ignore="PluralsCandidate">Middle frames: %1$d shown, %2$d skipped (late %3$d, scene change %4$d, duplicate %5$d, rate %6$d). Engine %7$s ms, delay %8$s ms.</string>
+    <string name="raw_numbers">Raw numbers: %1$s</string>
+
+    <string name="report_title">Report</string>
+    <string name="report_note">This is everything that gets copied. Paste it into a GitHub issue.</string>
+    <!-- Stays English: developers read it. -->
+    <string name="report_body" translatable="false">SelaFrame %1$s\nPhone: %2$s %3$s\nAndroid: %4$s (API %5$d)\nScreen: %6$dp, %7$.0f Hz\nPhone check: %8$s\nSettings: resolution %9$dp, lock %10$d, show fps %11$b\nLast error: %12$s\nLast session: %13$s</string>
+    <string name="open_github">Open GitHub</string>
+    <string name="no_browser">No browser found to open GitHub</string>
+    <string name="issues_url" translatable="false">https://github.com/alfarisielhakim-beep/selaframe/issues</string>
+
+    <string name="channel_name">Session</string>
+    <string name="notification_title">SelaFrame is running</string>
+    <string name="notification_text">Nothing is saved or sent.</string>
+</resources>

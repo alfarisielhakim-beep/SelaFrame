@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout style="@style/Content">
+
+            <TextView
+                style="@style/Text.Title"
+                android:text="@string/report_title" />
+
+            <TextView
+                style="@style/Text.Note"
+                android:text="@string/report_note" />
+
+            <TextView
+                android:id="@+id/body"
+                style="@style/Text.Note"
+                android:fontFamily="monospace"
+                android:paddingTop="24dp"
+                android:textColor="@color/text"
+                android:textIsSelectable="true" />
+
+            <Button
+                android:id="@+id/github"
+                style="@style/Button"
+                android:layout_marginTop="24dp"
+                android:text="@string/open_github" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        style="@style/Content"
+        android:paddingTop="0dp">
+
+        <Button
+            android:id="@+id/copy"
+            style="@style/Button.Main"
+            android:text="@string/copy_report" />
+    </LinearLayout>
+</LinearLayout>

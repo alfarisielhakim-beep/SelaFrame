@@ -1,0 +1,168 @@
+#version 450
+
+// Block matching at one pyramid level, one workgroup per 8x8 block of image A: finds d such that
+// A(p) looks like B(p + d), in pixels of this level.
+// Made for Mali: shared memory costs more there than reading a texture again, and a square size set
+// at run time keeps the loops from unrolling and is far slower.
+
+layout(local_size_x = 16) in;
+
+layout(binding = 0) uniform mediump sampler2D imageA;  // nearest, clamped to the edge
+layout(binding = 1) uniform mediump sampler2D imageB;
+layout(binding = 2) uniform sampler2D coarser;  // result of the level above (xy = d)
+layout(binding = 6, rgba16f) uniform writeonly image2D result;  // xy = d, z = mismatch
+
+layout(push_constant) uniform Push {
+    vec4 unused;
+    int hasCoarser;
+    int radius;    // full search around zero; 0: predictors and small steps only
+    int rounds;    // of single steps
+    int subpixel;  // 1: refine to a fraction of a pixel
+};
+
+// The finest level compares only every second gather, in a checkerboard: it has by far the most
+// blocks.
+layout(constant_id = 0) const int kSparse = 0;
+
+const int kGathers = 4;  // per side: the compared square is 8x8 pixels
+const int kLanes = 16;const float kSmooth = 0.0015;  // cost per pixel of leaving the predicted motion
+const float kStill = 2.5 / 255.0;
+
+// Which pixels of the block changed, 4 bits per gather, 8 gathers per word. Pixels that did not (UI, still scenery)
+// say little about motion and weigh little.
+shared uint moved[2];
+shared float weightSum;
+shared vec2 parents[9];
+shared vec2 best;
+shared mediump float samples[5];
+shared uint winner;  // cost in the high bits, candidate number in the low 8
+
+vec2 texel;
+vec2 corner;  // texture coordinate of the block's first gather in imageA
+uint mask[2];
+
+mediump float mismatch(vec2 d) {
+    const vec2 base = corner + d * texel;
+    mediump float sum = 0.0;
+    for (int y = 0; y < kGathers; ++y) {
+        for (int x = kSparse != 0 ? y & 1 : 0; x < kGathers; x += kSparse != 0 ? 2 : 1) {
+            const int i = y * kGathers + x;            const vec2 at = vec2(2 * x, 2 * y) * texel;
+            const mediump vec4 diff = abs(textureGather(imageA, corner + at, 0) -
+                                          textureGather(imageB, base + at, 0));
+            const uint bits = mask[i >> 3] >> (4 * (i & 7));
+            const bvec4 counts = notEqual(uvec4(bits) & uvec4(1u, 2u, 4u, 8u), uvec4(0u));
+            sum += dot(diff, mix(vec4(0.05), vec4(1.0), counts));
+        }
+    }
+    return sum / weightSum;
+}
+
+float cost(vec2 d) {
+    const vec2 predicted = hasCoarser != 0 ? parents[4] : vec2(0.0);
+    float c = float(mismatch(d)) + kSmooth * min(length(d - predicted), 6.0);
+    if (d == vec2(0.0)) c = c * 0.95 - 0.002;  // prefer standing still
+    return c;
+}
+
+uint packCost(float c, int number) {
+    return (uint(clamp((c + 0.01) * 1e6, 0.0, 4e6)) << 8) | uint(number);
+}
+
+// The first round: the full search, or zero and the vectors of the 3x3 blocks above.
+vec2 firstCandidate(int i) {
+    if (radius > 0) {
+        if (i == 0) return vec2(0.0);
+        const int side = 2 * radius + 1;
+        return vec2((i - 1) % side, (i - 1) / side) - float(radius);
+    }
+    return i == 0 ? vec2(0.0) : parents[i - 1];
+}
+
+vec2 neighbour(int i) {  // i = 1..8
+    const int k = i <= 4 ? i - 1 : i;
+    return vec2(k % 3, k / 3) - 1.0;
+}
+
+// Sub-pixel position of the minimum of three samples of a sum of absolute differences.
+float peak(float low, float middle, float high) {
+    const float steep = max(low, high) - middle;
+    if (steep <= 1e-5 || low < middle || high < middle) return 0.0;
+    return clamp(0.5 * (low - high) / steep, -0.5, 0.5);
+}
+
+void main() {
+    const ivec2 block = ivec2(gl_WorkGroupID.xy);
+    const int lane = int(gl_LocalInvocationIndex);
+    texel = 1.0 / vec2(textureSize(imageA, 0));
+    // A gather takes the 2x2 pixels around the coordinate.
+    corner = vec2(block * 8 + 5 - kGathers) * texel;
+
+    if (lane < 2) moved[lane] = 0u;
+    barrier();
+    for (int i = lane; i < kGathers * kGathers; i += kLanes) {
+        if (kSparse != 0 && (((i % kGathers) ^ (i / kGathers)) & 1) != 0) continue;
+        const vec2 at = corner + vec2(2 * (i % kGathers), 2 * (i / kGathers)) * texel;
+        const bvec4 changed = greaterThan(
+            abs(textureGather(imageA, at, 0) - textureGather(imageB, at, 0)), vec4(kStill));
+        const uint bits = uint(changed.x) | uint(changed.y) << 1 | uint(changed.z) << 2 | uint(changed.w) << 3;
+        atomicOr(moved[i >> 3], bits << (4 * (i & 7)));
+    }
+    if (hasCoarser != 0 && lane < 9) {
+        const ivec2 count = textureSize(coarser, 0);
+        const ivec2 parent = min(block / 2, count - 1);
+        const ivec2 at = clamp(parent + ivec2(lane % 3, lane / 3) - 1, ivec2(0), count - 1);
+        parents[lane] = floor(texelFetch(coarser, at, 0).xy * 2.0 + 0.5);
+    }
+    barrier();
+    if (lane == 0) {
+        int changedPixels = 0;
+        for (int i = 0; i < 2; ++i) changedPixels += bitCount(moved[i]);
+        const int used = 4 * (kSparse != 0 ? kGathers * kGathers / 2 : kGathers * kGathers);
+        weightSum = 0.05 * float(used - changedPixels) + float(changedPixels);        winner = 0xffffffffu;
+    }
+    barrier();
+    for (int i = 0; i < 2; ++i) mask[i] = moved[i];
+
+    const int side = 2 * radius + 1;
+    const int count = radius > 0 ? 1 + side * side : (hasCoarser != 0 ? 10 : 1);
+    uint mine = 0xffffffffu;
+    for (int i = lane; i < count; i += kLanes) {
+        const vec2 d = firstCandidate(i);
+        bool seen = false;
+        if (radius == 0) {
+            for (int k = 0; k < i; ++k) seen = seen || firstCandidate(k) == d;
+        }
+        if (!seen) mine = min(mine, packCost(cost(d), i));
+    }
+    atomicMin(winner, mine);
+    barrier();
+    if (lane == 0) {
+        best = firstCandidate(int(winner & 255u));
+        winner &= ~255u;  // number 0 now means: keep the best so far
+    }
+    barrier();
+
+    // Rounds of single steps around the best so far.
+    for (int round_ = 0; round_ < rounds; ++round_) {
+        if (lane >= 1 && lane <= 8) atomicMin(winner, packCost(cost(best + neighbour(lane)), lane));
+        barrier();
+        if (lane == 0) {
+            const int chosen = int(winner & 255u);
+            if (chosen != 0) best += neighbour(chosen);
+            winner &= ~255u;
+        }
+        barrier();
+    }
+
+    // The mismatch at the best vector and next to it.
+    const vec2 offsets[5] = vec2[](vec2(0, 0), vec2(-1, 0), vec2(1, 0), vec2(0, -1), vec2(0, 1));
+    if (lane < (subpixel != 0 ? 5 : 1)) samples[lane] = mismatch(best + offsets[lane]);
+    barrier();
+    if (lane != 0) return;
+    vec2 d = best;
+    if (subpixel != 0 && best != vec2(0.0)) {
+        d.x += peak(samples[1], samples[0], samples[2]);
+        d.y += peak(samples[3], samples[0], samples[4]);
+    }
+    imageStore(result, block, vec4(d, samples[0], 0.0));
+}

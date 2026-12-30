@@ -1,0 +1,22 @@
+#version 450
+
+// Artificial GPU load: float32 arithmetic with almost no memory traffic. Every step feeds the next
+// and the result is stored, so nothing can be optimised away.
+layout(local_size_x = 64) in;
+
+layout(push_constant) uniform Push {
+    uint iterations;
+} push;
+
+layout(std430, set = 0, binding = 0) buffer State {
+    float value[];
+};
+
+void main() {
+    uint i = gl_GlobalInvocationID.x;
+    float x = fract(value[i] + float(i) * 0.000061);
+    for (uint k = 0u; k < push.iterations; ++k) {
+        x = fract(x * x * 1.7 + 0.31);
+    }
+    value[i] = x;
+}

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout style="@style/Content">
+
+        <TextView
+            style="@style/Text.Title"
+            android:paddingBottom="16dp"
+            android:text="@string/advanced" />
+
+        <Button
+            android:id="@+id/report"
+            style="@style/Button.Row"
+            android:text="@string/copy_report" />
+
+        <Button
+            android:id="@+id/test"
+            style="@style/Button.Row"
+            android:text="@string/test_tools" />
+
+        <Button
+            android:id="@+id/intro"
+            style="@style/Button.Row"
+            android:text="@string/intro_again" />
+
+        <TextView
+            style="@style/Text.Heading"
+            android:text="@string/shortcut_title" />
+
+        <TextView
+            style="@style/Text.Note"
+            android:text="@string/shortcut_note" />
+
+        <Button
+            android:id="@+id/shortcut"
+            style="@style/Button.Row"
+            android:text="@string/open_accessibility" />
+
+        <TextView
+            style="@style/Text.Heading"
+            android:text="@string/about" />
+
+        <TextView
+            android:id="@+id/version"
+            style="@style/Text.Note" />
+
+        <TextView
+            style="@style/Text.Note"
+            android:text="@string/license" />
+
+        <TextView
+            style="@style/Text.Note"
+            android:text="@string/privacy" />
+    </LinearLayout>
+</ScrollView>

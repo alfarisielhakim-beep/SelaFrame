@@ -1,0 +1,30 @@
+#version 450
+
+// Vector median over 3x3 blocks: the neighbour closest to all the others. Removes lone bad
+// matches without inventing vectors.
+
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(binding = 0) uniform sampler2D field;
+layout(binding = 6, rgba16f) uniform writeonly image2D result;
+
+void main() {
+    const ivec2 p = ivec2(gl_GlobalInvocationID.xy);
+    const ivec2 size = imageSize(result);
+    if (any(greaterThanEqual(p, size))) return;
+    vec3 v[9];
+    for (int i = 0; i < 9; ++i) {
+        v[i] = texelFetch(field, clamp(p + ivec2(i % 3, i / 3) - 1, ivec2(0), size - 1), 0).xyz;
+    }
+    vec3 best = v[4];
+    float bestSum = 1e9;
+    for (int i = 0; i < 9; ++i) {
+        float sum = 0.0;
+        for (int k = 0; k < 9; ++k) sum += length(v[i].xy - v[k].xy);
+        if (sum < bestSum) {
+            bestSum = sum;
+            best = v[i];
+        }
+    }
+    imageStore(result, p, vec4(best, 0.0));
+}

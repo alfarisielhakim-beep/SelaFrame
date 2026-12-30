@@ -1,0 +1,80 @@
+name: Bug Report / Laporan Bug
+description: Laporkan masalah saat menggunakan SelaFrame / Report an issue while using SelaFrame
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Jangan menulis atau menempelkan data akun (email, ID akun game, kata sandi, token, atau tangkapan layar yang menampilkan informasi akun).
+        Do not include account data (email, game account ID, password, tokens, or screenshots showing account details).
+
+  - type: input
+    id: device
+    attributes:
+      label: HP / Phone model
+      description: "Contoh / Example: Samsung Galaxy A35 (SM-A356E)"
+      placeholder: Model HP dan chipset jika tahu
+    validations:
+      required: true
+
+  - type: input
+    id: android
+    attributes:
+      label: Versi Android / Android version
+      description: "Contoh / Example: Android 14, Android 15"
+      placeholder: Android 14+
+    validations:
+      required: true
+
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      description: Nama game dan batas fps di setelan game jika ada
+      placeholder: Nama game
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Mode
+      options:
+        - x2
+        - Kunci 60 / Lock 60
+        - Kunci 40 / Lock 40
+        - Lainnya / Other
+    validations:
+      required: true
+
+  - type: dropdown
+    id: resolution
+    attributes:
+      label: Resolusi / Resolution
+      options:
+        - "360"
+        - "432"
+        - "540"
+        - "720"
+        - "1080"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Yang terjadi / What happened
+      description: Jelaskan masalah yang muncul dan langkah untuk mengulanginya.
+      placeholder: Jelaskan singkat apa yang terjadi...
+    validations:
+      required: true
+
+  - type: textarea
+    id: report
+    attributes:
+      label: Laporan dari "Salin laporan" / Report from "Copy report"
+      description: Tempelkan isi dari menu Lanjutan -> Salin laporan. Pastikan tidak ada data akun sebelum mengirim.
+      placeholder: Tempelkan laporan di sini...
+      render: text
+    validations:
+      required: false

@@ -1,0 +1,180 @@
+#version 450
+
+// The motion field of the middle frame, one vector per cell of 4x4 half resolution pixels.
+// v is the motion from the previous to the current frame: previous(x - v/2) = current(x + v/2).
+// The luma images hold the brightness in r and "changed since the frame before" in g.
+// Where the two frames disagree about a layer, one of them is occluded and gets less weight.
+// Candidates are fetched one at a time: a list would not fit in a Mali's registers.
+
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(binding = 0) uniform mediump sampler2D previousLuma;  // linear
+layout(binding = 1) uniform mediump sampler2D currentLuma;
+layout(binding = 2) uniform sampler2D forward;   // previous(p) = current(p + d)
+layout(binding = 3) uniform sampler2D backward;  // current(p) = previous(p + d)
+layout(binding = 4) uniform sampler2D forwardMedian;
+layout(binding = 5) uniform sampler2D backwardMedian;
+layout(binding = 6, rgba16f) uniform writeonly image2D cells;  // v (full res), current share, mismatch
+layout(binding = 8) buffer Stats { uint changed; uint bad; };
+
+
+const float kSmooth = 0.002;
+// A cell was not explained if its best vector still leaves this much difference, outright or
+// compared with how much the picture varies inside the cell.
+const float kBad = 0.025;
+const float kBadContrast = 0.6;
+const int kCandidates = 19;
+const float kScale = 2.0;  // block field pixels to luma pixels
+const int kBlock = 16;     // luma pixels per block
+
+vec2 size;
+ivec2 blocks;
+vec2 center;
+ivec2 home;
+ivec2 nearest;  // the lower block of the 2x2 nearest to the cell, relative to home
+vec2 medianForward;
+vec2 medianBackward;
+mediump float sampleWeight[9];
+
+shared uint groupBad;
+
+ivec2 blockAt(vec2 p) {
+    return clamp(ivec2(floor(p / float(kBlock))), ivec2(0), blocks - 1);
+}
+
+// 0: standing still, 1-2: the medians, 3-10: both fields around the cell, 11-18: both medians
+// further off, for motion that something hides here (a panel with text on it).
+vec2 candidate(int k) {
+    if (k == 0) return vec2(0.0);
+    if (k == 1) return medianForward;
+    if (k == 2) return medianBackward;
+    const bool back = (k & 1) == 0;
+    if (k < 11) {
+        const int i = (k - 3) >> 1;
+        const ivec2 at = clamp(home + nearest + ivec2(i & 1, i >> 1), ivec2(0), blocks - 1);
+        return back ? -kScale * texelFetch(backward, at, 0).xy : kScale * texelFetch(forward, at, 0).xy;
+    }
+    const int i = (k - 11) >> 1;
+    const ivec2 o = i < 2 ? ivec2(i * 10 - 5, 0) : ivec2(0, i * 10 - 25);
+    const ivec2 at = clamp(home + o, ivec2(0), blocks - 1);
+    return back ? -kScale * texelFetch(backwardMedian, at, 0).xy
+                : kScale * texelFetch(forwardMedian, at, 0).xy;
+}
+
+vec2 sampleAt(int i) {
+    return center + (vec2(i % 3, i / 3) - 1.0) * 2.0;
+}
+
+float mismatch(vec2 v) {
+    mediump float sum = 0.0;
+    mediump float total = 0.0;
+    bool comparable = false;
+    for (int i = 0; i < 9; ++i) {
+        const vec2 at = sampleAt(i);
+        const vec2 a = at - 0.5 * v;
+        const vec2 b = at + 0.5 * v;
+        // Content outside the picture cannot be compared.
+        if (any(lessThan(min(a, b), vec2(0.0))) || any(greaterThan(max(a, b), size))) continue;
+        comparable = true;
+        const mediump vec2 after_ = textureLod(currentLuma, b / size, 0.0).rg;
+        mediump float weight = sampleWeight[i];
+        // A moving vector that reaches into something standing still (an overlay) says little there.
+        if (v != vec2(0.0) && min(after_.g, textureLod(currentLuma, a / size, 0.0).g) < 0.5) weight *= 0.01;
+        sum += weight * abs(textureLod(previousLuma, a / size, 0.0).r - after_.r);
+        total += weight;
+    }
+    if (!comparable) return -1.0;  // everything it needs enters or leaves the picture
+    return total < 0.3 ? 0.05 : sum / total;
+}
+
+// How sure we are that the pixel a block field describes here belongs to a different motion.
+float otherLayer(float blockMismatch, vec2 motion, vec2 v) {
+    // A block standing still while v moves is an overlay: the warp handles that per pixel.
+    if (dot(motion, motion) < 1.0 && dot(v, v) > 4.0) return 0.0;
+    return smoothstep(1.0, 3.0, length(motion - v)) * (1.0 - smoothstep(0.03, 0.09, blockMismatch));
+}
+
+void main() {
+    if (gl_LocalInvocationIndex == 0) groupBad = 0;
+    barrier();
+
+    const ivec2 cell = ivec2(gl_GlobalInvocationID.xy);
+    if (all(lessThan(cell, imageSize(cells)))) {
+        size = vec2(textureSize(currentLuma, 0));
+        blocks = textureSize(forward, 0);
+        center = min(vec2(cell * 4) + 2.0, size - 0.5);
+        home = blockAt(center);
+        nearest = ivec2(greaterThanEqual(mod(center, float(kBlock)), vec2(float(kBlock / 2)))) - 1;
+        medianForward = kScale * texelFetch(forwardMedian, home, 0).xy;
+        medianBackward = -kScale * texelFetch(backwardMedian, home, 0).xy;
+
+        // 9 places around the cell; those that changed since the frame before count.
+        mediump float level = 0.0;
+        mediump float values[9];
+        int unchanged = 0;
+        for (int i = 0; i < 9; ++i) {
+            const mediump vec2 here = textureLod(currentLuma, sampleAt(i) / size, 0.0).rg;
+            values[i] = here.r;
+            level += values[i] / 9.0;
+            sampleWeight[i] = mix(0.1, 1.0, here.g);
+            unchanged += int(sampleWeight[i] < 0.3);
+        }
+        mediump float contrast = 0.0;
+        for (int i = 0; i < 9; ++i) contrast += abs(values[i] - level) / 9.0;
+
+        vec2 best = vec2(0.0);
+        float bestCost = 1e9;
+        float bestMismatch = 0.0;
+        vec2 last = vec2(1e9);
+        for (int k = 0; k < kCandidates; ++k) {
+            const vec2 v = candidate(k);
+            // Neighbouring blocks mostly agree: skip what has just been tried.
+            if (k > 0 && (all(lessThan(abs(v - best), vec2(0.5))) || all(lessThan(abs(v - last), vec2(0.5))) ||
+                          (k > 2 && (all(lessThan(abs(v - medianForward), vec2(0.5))) ||
+                                     all(lessThan(abs(v - medianBackward), vec2(0.5))) ||
+                                     all(lessThan(abs(v), vec2(0.5))))))) continue;
+            last = v;
+            float m = mismatch(v);
+            const float away = min(length(v - medianForward), length(v - medianBackward));
+            const bool blind = m < 0.0;
+            if (blind) m = 0.05;
+            float c = m + kSmooth * min(away, 8.0);
+            if (v == vec2(0.0)) c = c * 0.95 - 0.001;
+            if (blind && away < 1.5) c = 0.02;  // at the picture's edge only the block field knows
+            if (c < bestCost) {
+                bestCost = c;
+                best = v;
+                bestMismatch = m;
+            }
+        }
+
+        // The blocks were matched at half this resolution: look between the pixels here.
+        if (best != vec2(0.0) && bestMismatch > 0.002) {
+            const float d = 0.5;
+            float around[4];
+            for (int i = 0; i < 4; ++i) {
+                around[i] = mismatch(best + (i < 2 ? vec2(float(i * 2 - 1) * d, 0.0) : vec2(0.0, float(i * 2 - 5) * d)));
+            }
+            const float sx = max(around[0], around[1]) - bestMismatch;
+            const float sy = max(around[2], around[3]) - bestMismatch;
+            if (min(around[0], around[1]) >= 0.0 && sx > 1e-5) best.x += d * clamp(0.5 * (around[0] - around[1]) / sx, -1.0, 1.0);
+            if (min(around[2], around[3]) >= 0.0 && sy > 1e-5) best.y += d * clamp(0.5 * (around[2] - around[3]) / sy, -1.0, 1.0);
+        }
+
+        const vec3 before = texelFetch(forward, blockAt(center - 0.5 * best), 0).xyz;
+        const vec3 after_ = texelFetch(backward, blockAt(center + 0.5 * best), 0).xyz;
+        const float hiddenBefore = otherLayer(before.z, kScale * before.xy, best);
+        const float hiddenAfter = otherLayer(after_.z, -kScale * after_.xy, best);
+        const float usePrevious = 1.0 - hiddenBefore;
+        const float useCurrent = 1.0 - hiddenAfter;
+        const float total = usePrevious + useCurrent;
+        const float share = total > 0.01 ? useCurrent / total : 0.5;
+        // -1 marks a cell that stands still on the screen (overlay or still scenery).
+        const bool still = best == vec2(0.0) && unchanged >= 2;
+        imageStore(cells, cell, vec4(2.0 * best, share, still ? -1.0 : bestMismatch));
+        if (bestMismatch > max(kBad, kBadContrast * contrast)) atomicAdd(groupBad, 1);
+    }
+
+    barrier();
+    if (gl_LocalInvocationIndex == 0 && groupBad > 0) atomicAdd(bad, groupBad);
+}

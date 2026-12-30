@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="400" viewBox="0 0 880 400" role="img" aria-label="Dua baris batang. Game menggambar 60 frame per detik. Dengan x2, frame buatan berwarna hijau tampil di antara tiap dua frame, sampai 120 per detik.">
+<rect width="880" height="400" rx="16" fill="#0B0D0C"/>
+<g fill="#F2F5F3" font-family="Roboto, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="32">
+<text x="40" y="62" fill="#9AA6A0">Game menggambar 60 frame per detik</text>
+<text x="40" y="244">Dengan x2, layar menampilkan sampai 120</text>
+<rect x="40" y="88" width="22" height="84" rx="11"/><rect x="125" y="88" width="22" height="84" rx="11"/><rect x="210" y="88" width="22" height="84" rx="11"/><rect x="295" y="88" width="22" height="84" rx="11"/><rect x="380" y="88" width="22" height="84" rx="11"/><rect x="465" y="88" width="22" height="84" rx="11"/><rect x="550" y="88" width="22" height="84" rx="11"/><rect x="635" y="88" width="22" height="84" rx="11"/><rect x="720" y="88" width="22" height="84" rx="11"/><rect x="805" y="88" width="22" height="84" rx="11"/>
+<rect x="40" y="270" width="22" height="84" rx="11"/><rect x="125" y="270" width="22" height="84" rx="11"/><rect x="210" y="270" width="22" height="84" rx="11"/><rect x="295" y="270" width="22" height="84" rx="11"/><rect x="380" y="270" width="22" height="84" rx="11"/><rect x="465" y="270" width="22" height="84" rx="11"/><rect x="550" y="270" width="22" height="84" rx="11"/><rect x="635" y="270" width="22" height="84" rx="11"/><rect x="720" y="270" width="22" height="84" rx="11"/><rect x="805" y="270" width="22" height="84" rx="11"/>
+</g>
+<g fill="#35E07F"><rect x="82" y="279" width="22" height="66" rx="11"/><rect x="167" y="279" width="22" height="66" rx="11"/><rect x="252" y="279" width="22" height="66" rx="11"/><rect x="337" y="279" width="22" height="66" rx="11"/><rect x="422" y="279" width="22" height="66" rx="11"/><rect x="507" y="279" width="22" height="66" rx="11"/><rect x="592" y="279" width="22" height="66" rx="11"/><rect x="677" y="279" width="22" height="66" rx="11"/><rect x="762" y="279" width="22" height="66" rx="11"/></g>
+</svg>

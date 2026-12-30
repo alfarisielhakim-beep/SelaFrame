@@ -1,0 +1,48 @@
+#version 450
+
+// Copies the captured frame into the engine's history, makes its half resolution luma, notes which
+// of those pixels changed since the frame before and counts them. One invocation per 2x2 pixels.
+
+layout(local_size_x = 8, local_size_y = 8) in;
+
+layout(binding = 0) uniform sampler2D source;        // the caller's image, linear
+layout(binding = 1) uniform sampler2D previousLuma;  // half resolution
+layout(binding = 6, rgba8) uniform writeonly image2D frame;
+layout(binding = 7, rgba8) uniform writeonly image2D luma;
+layout(binding = 8) buffer Stats { uint changed; uint bad; };
+
+layout(push_constant) uniform Push {
+    vec4 uv;  // offset, scale of the picture inside the source
+    ivec4 unused;
+};
+
+shared uint groupChanged;
+
+void main() {
+    if (gl_LocalInvocationIndex == 0) groupChanged = 0;
+    barrier();
+
+    const ivec2 half_ = ivec2(gl_GlobalInvocationID.xy);
+    if (all(lessThan(half_, imageSize(luma)))) {
+        const ivec2 size = imageSize(frame);
+        const vec2 texel = 1.0 / vec2(textureSize(source, 0));
+        // Never filter in pixels from outside the picture (padding of the capture buffer).
+        const vec2 low = uv.xy + 0.5 * texel;
+        const vec2 high = max(low, uv.xy + uv.zw - 0.5 * texel);
+        float sum = 0.0;
+        for (int i = 0; i < 4; ++i) {
+            const ivec2 p = min(half_ * 2 + ivec2(i & 1, i >> 1), size - 1);
+            const vec2 at = clamp(uv.xy + (vec2(p) + 0.5) / vec2(size) * uv.zw, low, high);
+            const vec3 color = textureLod(source, at, 0.0).rgb;
+            imageStore(frame, p, vec4(color, 1.0));
+            sum += dot(color, vec3(0.299, 0.587, 0.114));
+        }
+        const float value = floor(sum * 0.25 * 255.0 + 0.5) / 255.0;
+        const bool moved = abs(value - texelFetch(previousLuma, half_, 0).r) > 1.5 / 255.0;
+        imageStore(luma, half_, vec4(value, moved ? 1.0 : 0.0, 0.0, 1.0));  // g: changed or not
+        if (moved) atomicAdd(groupChanged, 1);
+    }
+
+    barrier();
+    if (gl_LocalInvocationIndex == 0 && groupChanged > 0) atomicAdd(changed, groupChanged);
+}
